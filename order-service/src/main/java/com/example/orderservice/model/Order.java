@@ -14,7 +14,7 @@ public class Order {
 
     private String productId;
 
-    private Integer quantity;
+    private int quantity;
 
     private String status;
 
@@ -22,7 +22,7 @@ public class Order {
 
     public Order() {}
 
-    public Order(String productId, Integer quantity, String status) {
+    public Order(String productId, int quantity, String status) {
         this.productId = productId;
         this.quantity = quantity;
         this.status = status;
@@ -50,11 +50,11 @@ public class Order {
         this.productId = productId;
     }
 
-    public Integer getQuantity() {
+    public int getQuantity() {
         return quantity;
     }
 
-    public void setQuantity(Integer quantity) {
+    public void setQuantity(int quantity) {
         this.quantity = quantity;
     }
 

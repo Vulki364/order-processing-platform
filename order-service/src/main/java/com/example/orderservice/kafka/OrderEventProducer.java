@@ -1,25 +1,47 @@
 package com.example.orderservice.kafka;
 
-import com.example.orderservice.event.OrderCreatedEvent;
-import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.stereotype.Component;
 
-@Component
+import com.example.orderservice.event.OrderCreatedEvent;
+import com.example.orderservice.model.Order;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.stereotype.Service;
+
+@Service
 public class OrderEventProducer {
 
-    private static final String TOPIC = "order-created";
+    private static final Logger logger = LoggerFactory.getLogger(OrderEventProducer.class);
 
     private final KafkaTemplate<String, String> kafkaTemplate;
+    private final ObjectMapper objectMapper;
 
-    public OrderEventProducer(KafkaTemplate<String, String> kafkaTemplate) {
+
+    public OrderEventProducer(KafkaTemplate<String, String> kafkaTemplate, ObjectMapper objectMapper) {
         this.kafkaTemplate = kafkaTemplate;
+        this.objectMapper = objectMapper;
     }
 
-    public void sendOrderCreatedEvent(OrderCreatedEvent event) {
-        String message = event.getOrderId() + "," +
-                         event.getProductId() + "," +
-                         event.getQuantity();
+    public void sendOrderCreated(Order order) {
+        try {
+            OrderCreatedEvent event = new OrderCreatedEvent(
+                    order.getId(),
+                    order.getProductId(),
+                    order.getQuantity(),
+                    order.getStatus(),
+                    order.getCreatedAt()
+            );
 
-        kafkaTemplate.send(TOPIC, message);
+            String json = objectMapper.writeValueAsString(event);
+
+            kafkaTemplate.send("order.created", json);
+
+            logger.info("OrderCreatedEvent sent: {}", json);
+
+        } catch (Exception e) {
+            logger.error("Failed to send OrderCreatedEvent", e);
+        }
     }
 }
+

@@ -29,15 +29,9 @@ public class OrderService {
 
         Order savedOrder = orderRepository.save(order);
 
-        orderEventProducer.sendOrderCreatedEvent(
-                new OrderCreatedEvent(
-                        savedOrder.getId(),
-                        savedOrder.getProductId(),
-                        savedOrder.getQuantity()
-                )
-        );
+        orderEventProducer.sendOrderCreated(savedOrder);
 
-        return orderRepository.save(order);
+        return savedOrder;
     }
 
     public List<Order> getAllOrders() {
